@@ -159,9 +159,12 @@ impl App {
         ui.painter().rect_filled(r, 0.0, RAIL);
         ui.painter().line_segment([r.right_top(), r.right_bottom()], Stroke::new(1.0, LINE));
         let logo = Rect::from_center_size(Pos2::new(r.center().x, r.top() + 32.0), Vec2::splat(40.0));
-        ui.painter().rect_filled(logo, 10.0, GOOD);
-        let pulse = [(-13.0, 2.0), (-6.0, 2.0), (-2.0, -9.0), (3.0, 9.0), (7.0, 2.0), (13.0, 2.0)].map(|(x, y)| logo.center() + Vec2::new(x, y)).to_vec();
-        ui.painter().add(Shape::line(pulse, Stroke::new(3.0, RAIL)));
+        // The same mark as tools/make_icon.py, without its tile: the rail is already near-black.
+        let at = |x: f32, y: f32| logo.center() + Vec2::new(x - 51.5, y - 52.0) * 0.5;
+        let pulse = [(15.0, 56.0), (31.0, 56.0), (42.0, 26.0), (55.0, 78.0), (64.0, 56.0), (66.0, 56.0)].map(|(x, y)| at(x, y));
+        ui.painter().add(Shape::line(pulse.to_vec(), Stroke::new(5.0, Color32::WHITE)));
+        for p in [pulse[0], pulse[5]] { ui.painter().circle_filled(p, 2.5, Color32::WHITE); }
+        ui.painter().circle_filled(at(84.0, 56.0), 4.25, Color32::from_rgb(200, 245, 60));
         let step = ((r.height() - 90.0) / 12.6).clamp(40.0, 60.0);
         for (i, (page, name)) in PAGES.iter().enumerate() {
             let y = if i >= 10 { r.bottom() - step * (12 - i) as f32 - 6.0 } else { r.top() + 68.0 + step * i as f32 + if i >= 7 { 12.0 } else { 0.0 } };
